@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon Univers Kawaii</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#ffe5f2;
+  color:#78376d;
+  font-family:Arial,sans-serif;
+}
+header{
+  text-align:center;
+  padding:15px;
+  background:#ffcce5;
+}
+h1{margin:5px}
+main{max-width:1100px;margin:auto;padding:12px}
+.chambre{
+  position:relative;
+  width:100%;
+  border:4px solid #ee9bc7;
+  border-radius:18px;
+  overflow:hidden;
+}
+.chambre img{
+  display:block;
+  width:100%;
+  height:auto;
+}
+.zone{
+  position:absolute;
+  background:#ffffff00;
+  border:2px solid transparent;
+  cursor:pointer;
+  border-radius:12px;
+}
+.zone:hover,.zone:focus{
+  background:#ffffff55;
+  border-color:#a33c8c;
+}
+.menu{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:12px;
+}
+button{
+  background:#f8c3df;
+  border:1px solid #e89bc5;
+  border-radius:12px;
+  padding:12px;
+  color:#78376d;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#f5acd2}
+#fenetre{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#43143f99;
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+}
+#contenu{
+  background:#fff5fb;
+  border:3px solid #e99bc5;
+  border-radius:18px;
+  padding:18px;
+  width:min(600px,100%);
+  max-height:90vh;
+  overflow:auto;
+}
+.fermer{float:right}
+input,textarea,select{
+  width:100%;
+  padding:11px;
+  margin:6px 0;
+  border:1px solid #e99bc5;
+  border-radius:10px;
+  font:inherit;
+}
+textarea{min-height:100px}
+.element{
+  background:white;
+  border:1px solid #efc1da;
+  padding:10px;
+  border-radius:10px;
+  margin:7px 0;
+}
+.petittxt{font-size:13px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌸 Mon Univers Kawaii 🌸</h1>
+<p>Bienvenue dans ton petit monde !</p>
+</header>
+
+<main>
+
+<div class="chambre">
+
+<img id="imageChambre"
+src="chambre.jpg"
+alt="Ma chambre kawaii">
+
+<!-- Calendrier -->
+<button class="zone"
+style="left:79%;top:16%;width:19%;height:25%"
+onclick="ouvrir('calendrier')">
+</button>
+
+<!-- Liste de tâches -->
+<button class="zone"
+style="left:79%;top:42%;width:19%;height:23%"
+onclick="ouvrir('taches')">
+</button>
+
+<!-- Boutons du bas de l'image -->
+<button class="zone" style="left:3%;top:84%;width:12%;height:12%"
+onclick="ouvrir('messages')"></button>
+
+<button class="zone" style="left:15%;top:84%;width:12%;height:12%"
+onclick="ouvrir('assistant')"></button>
+
+<button class="zone" style="left:27%;top:84%;width:12%;height:12%"
+onclick="ouvrir('images')"></button>
+
+<button class="zone" style="left:39%;top:84%;width:12%;height:12%"
+onclick="ouvrir('cartes')"></button>
+
+<button class="zone" style="left:51%;top:84%;width:12%;height:12%"
+onclick="ouvrir('taches')"></button>
+
+<button class="zone" style="left:63%;top:84%;width:12%;height:12%"
+onclick="ouvrir('calendrier')"></button>
+
+<button class="zone" style="left:75%;top:84%;width:12%;height:12%"
+onclick="ouvrir('carnets')"></button>
+
+<button class="zone" style="left:87%;top:84%;width:11%;height:12%"
+onclick="ouvrir('reglages')"></button>
+
+</div>
+
+<div class="menu">
+<button onclick="ouvrir('calendrier')">📅 Calendrier</button>
+<button onclick="ouvrir('taches')">✅ Mes tâches</button>
+<button onclick="ouvrir('journal')">📔 Journal</button>
+<button onclick="ouvrir('carnets')">📚 Carnets</button>
+<button onclick="ouvrir('cartes')">💌 Cartes</button>
+<button onclick="ouvrir('messages')">✉️ Messages</button>
+<button onclick="ouvrir('assistant')">🤖 Assistant</button>
+<button onclick="ouvrir('reglages')">🎨 Réglages</button>
+</div>
+
+<p class="petittxt">
+Tes créations sont sauvegardées dans ton navigateur.
+</p>
+
+</main>
+
+<div id="fenetre">
+<div id="contenu">
+<button class="fermer" onclick="fermer()">✖</button>
+<div id="espace"></div>
+</div>
+</div>
+
+<script>
+
+function lire(nom,defaut=[]){
+ try{
+  return JSON.parse(localStorage.getItem("kawaii_"+nom)) ?? defaut;
+ }catch(e){return defaut;}
+}
+
+function sauver(nom,valeur){
+ localStorage.setItem("kawaii_"+nom,JSON.stringify(valeur));
+}
+
+function ouvrir(nom){
+ document.getElementById("fenetre").style.display="flex";
+ afficher(nom);
+}
+
+function fermer(){
+ document.getElementById("fenetre").style.display="none";
+}
+
+function afficher(nom){
+ let e=document.getElementById("espace");
+
+ if(nom==="calendrier"){
+  e.innerHTML=`
+  <h2>📅 Mon calendrier</h2>
+  <input type="date" id="date">
+  <input id="evenement" placeholder="Mon événement">
+  <button onclick="ajouterEvenement()">Ajouter</button>
+  <div id="liste"></div>`;
+  montrerEvenements();
+ }
+
+ if(nom==="taches"){
+  e.innerHTML=`
+  <h2>✅ Ma To-Do List</h2>
+  <input id="tache" placeholder="Ma nouvelle tâche">
+  <button onclick="ajouterTache()">Ajouter</button>
+  <div id="liste"></div>`;
+  montrerTaches();
+ }
+
+ if(nom==="journal"){
+  e.innerHTML=`
+  <h2>📔 Mon journal</h2>
+  <p>Ton journal est enregistré sur cet appareil.</p>
+  <textarea id="journalTexte" placeholder="Écris tes pensées..."></textarea>
+  <button onclick="sauverJournal()">Enregistrer</button>`;
+  document.getElementById("journalTexte").value=
+  localStorage.getItem("kawaii_journal")||"";
+ }
+
+ if(nom==="carnets"){
+  e.innerHTML=`
+  <h2>📚 Mes carnets</h2>
+  <input id="nomCarnet" placeholder="Nom du carnet">
+  <button onclick="ajouterCarnet()">Créer</button>
+  <div id="liste"></div>`;
+  montrerCarnets();
+ }
+
+ if(nom==="cartes"){
+  e.innerHTML=`
+  <h2>💌 Créer une carte</h2>
+  <input id="titreCarte" placeholder="Titre">
+  <input id="emojiCarte" placeholder="Un emoji 🌸">
+  <textarea id="texteCarte" placeholder="Ton message"></textarea>
+  <input type="color" id="couleurCarte" value="#ffd9ed">
+  <button onclick="ajouterCarte()">Créer ma carte</button>
+  <div id="liste"></div>`;
+  montrerCartes();
+ }
+
+ if(nom==="messages"){
+  e.innerHTML=`
+  <h2>✉️ Préparer un message</h2>
+  <p>Demande à ton parent de vérifier l'adresse.</p>
+  <input id="destinataire" placeholder="Adresse e-mail">
+  <input id="sujet" placeholder="Sujet">
+  <textarea id="message" placeholder="Ton message"></textarea>
+  <button onclick="envoyerMessage()">Ouvrir mon application e-mail</button>`;
+ }
+
+ if(nom==="assistant"){
+  e.innerHTML=`
+  <h2>🤖 Mon mini-assistant</h2>
+  <p>Bonjour ! Bienvenue dans ton univers kawaii ! 💗</p>
+  <p>Choisis un espace :</p>
+  <button onclick="ouvrir('calendrier')">📅 Calendrier</button>
+  <button onclick="ouvrir('taches')">✅ Tâches</button>
+  <button onclick="ouvrir('carnets')">📚 Carnets</button>
+  <button onclick="ouvrir('cartes')">💌 Cartes</button>`;
+ }
+
+ if(nom==="images"){
+  e.innerHTML=`
+  <h2>🔎 Recherche d'images</h2>
+  <input id="recherche" placeholder="Que veux-tu chercher ?">
+  <button onclick="chercherImages()">Rechercher</button>`;
+ }
+
+ if(nom==="reglages"){
+  e.innerHTML=`
+  <h2>🎨 Personnaliser ma chambre</h2>
+  <p>Choisis une nouvelle image :</p>
+  <input type="file" accept="image/*" id="nouvelleImage">
+  <button onclick="changerImage()">Changer mon image</button>
+  <p class="petittxt">La nouvelle image sera enregistrée dans ce navigateur.</p>
+  <hr>
+  <p>Couleur du fond :</p>
+  <input type="color" id="fond" value="#ffe5f2"
+  onchange="changerFond(this.value)">
+  `;
+ }
+}
+
+function ajouterEvenement(){
+ let d=document.getElementById("date").value;
+ let t=document.getElementById("evenement").value.trim();
+ if(!d||!t)return;
+ let a=lire("evenements");
+ a.push({date:d,texte:t});
+ sauver("evenements",a);
+ document.getElementById("evenement").value="";
+ montrerEvenements();
+}
+
+function montrerEvenements(){
+ let a=lire("evenements");
+ document.getElementById("liste").innerHTML=
+ a.map((x,i)=>`
+ <div class="element">
+ 📅 ${x.date} : ${propre(x.texte)}
+ <button onclick="supprimerEvenement(${i})">Supprimer</button>
+ </div>`).join("");
+}
+
+function supprimerEvenement(i){
+ let a=lire("evenements");
+ a.splice(i,1);
+ sauver("evenements",a);
+ montrerEvenements();
+}
+
+function ajouterTache(){
+ let t=document.getElementById("tache").value.trim();
+ if(!t)return;
+ let a=lire("taches");
+ a.push({texte:t,faite:false});
+ sauver("taches",a);
+ montrerTaches();
+}
+
+function montrerTaches(){
+ let a=lire("taches");
+ document.getElementById("liste").innerHTML=
+ a.map((x,i)=>`
+ <div class="element">
+ <input type="checkbox" ${x.faite?"checked":""}
+ onchange="cocherTache(${i})">
+ ${propre(x.texte)}
+ <button onclick="supprimerTache(${i})">Supprimer</button>
+ </div>`).join("");
+}
+
+function cocherTache(i){
+ let a=lire("taches");
+ a[i].faite=!a[i].faite;
+ sauver("taches",a);
+ montrerTaches();
+}
+
+function supprimerTache(i){
+ let a=lire("taches");
+ a.splice(i,1);
+ sauver("taches",a);
+ montrerTaches();
+}
+
+function sauverJournal(){
+ localStorage.setItem("kawaii_journal",
+ document.getElementById("journalTexte").value);
+ alert("Ton journal est enregistré !");
+}
+
+function ajouterCarnet(){
+ let n=document.getElementById("nomCarnet").value.trim();
+ if(!n)return;
+ let a=lire("carnets");
+ a.push({nom:n,notes:""});
+ sauver("carnets",a);
+ montrerCarnets();
+}
+
+function montrerCarnets(){
+ let a=lire("carnets");
+ document.getElementById("liste").innerHTML=
+ a.map((x,i)=>`
+ <div class="element">
+ <h3>📖 ${propre(x.nom)}</h3>
+ <textarea id="note${i}">${propre(x.notes)}</textarea>
+ <button onclick="sauverCarnet(${i})">Enregistrer</button>
+ </div>`).join("");
+}
+
+function sauverCarnet(i){
+ let a=lire("carnets");
+ a[i].notes=document.getElementById("note"+i).value;
+ sauver("carnets",a);
+ alert("Carnet enregistré !");
+}
+
+function ajouterCarte(){
+ let a=lire("cartes");
+ a.push({
+ titre:document.getElementById("titreCarte").value,
+ emoji:document.getElementById("emojiCarte").value,
+ texte:document.getElementById("texteCarte").value,
+ couleur:document.getElementById("couleurCarte").value
+ });
+ sauver("cartes",a);
+ montrerCartes();
+}
+
+function montrerCartes(){
+ let a=lire("cartes");
+ document.getElementById("liste").innerHTML=
+ a.map(x=>`
+ <div class="element" style="background:${x.couleur}">
+ <h3>${propre(x.emoji)} ${propre(x.titre)}</h3>
+ <p>${propre(x.texte)}</p>
+ </div>`).join("");
+}
+
+function envoyerMessage(){
+ let d=document.getElementById("destinataire").value;
+ let s=document.getElementById("sujet").value;
+ let m=document.getElementById("message").value;
+ if(!d||!m)return;
+ location.href="mailto:"+encodeURIComponent(d)+
+ "?subject="+encodeURIComponent(s)+
+ "&body="+encodeURIComponent(m);
+}
+
+function chercherImages(){
+ let q=document.getElementById("recherche").value;
+ if(q)window.open(
+ "https://www.google.com/search?tbm=isch&q="+
+ encodeURIComponent(q),"_blank");
+}
+
+function changerFond(couleur){
+ document.body.style.background=couleur;
+ localStorage.setItem("kawaii_fond",couleur);
+}
+
+function changerImage(){
+ let fichier=document.getElementById("nouvelleImage").files[0];
+ if(!fichier)return;
+ let lecteur=new FileReader();
+ lecteur.onload=function(){
+  document.getElementById("imageChambre").src=lecteur.result;
+  localStorage.setItem("kawaii_image",lecteur.result);
+  alert("Ta nouvelle image est enregistrée !");
+ };
+ lecteur.readAsDataURL(fichier);
+}
+
+function propre(texte){
+ return String(texte||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+let imageSauvee=localStorage.getItem("kawaii_image");
+if(imageSauvee){
+ document.getElementById("imageChambre").src=imageSauvee;
+}
+
+let fondSauve=localStorage.getItem("kawaii_fond");
+if(fondSauve){
+ document.body.style.background=fondSauve;
+}
+
+</script>
+</body>
+</html>
